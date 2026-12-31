@@ -1,0 +1,32 @@
+import { createBrowserRouter, RouterProvider } from "react-router";
+import Home from "../pages/Home";
+import WelcomePage from "../pages/WelcomePage";
+import GamePage from "../pages/GamePage";
+import About from "../pages/About";
+
+const AppRoutes = () => {
+  const router = createBrowserRouter([
+    {
+      path: "/",
+      element: <Home />,
+      children: [
+        {
+          path: "",
+          element: <WelcomePage />,
+        },
+        {
+          path: "game",
+          element: <GamePage />,
+        },
+        {
+          path: "about",
+          element: <About />,
+        },
+      ],
+    },
+  ]);
+
+  return <RouterProvider router={router} />;
+};
+
+export default AppRoutes;

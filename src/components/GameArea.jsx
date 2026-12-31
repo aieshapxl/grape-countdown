@@ -81,7 +81,7 @@ const GameArea = ({ isPlaying, onCatch, caughtCount = 0 }) => {
       if (spawnCountRef.current >= TOTAL_GRAPES) {
         clearInterval(interval);
       }
-    }, 350);
+    }, 450);
 
     return () => clearInterval(interval);
   }, [isPlaying]);

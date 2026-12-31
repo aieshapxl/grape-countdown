@@ -1,36 +1,36 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, Clock3, Grape, RotateCcw } from "lucide-react";
 import GameArea from "../components/GameArea";
 import { useNavigate } from "react-router";
 
 const GamePage = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+
   const [grapesCaught, setGrapesCaught] = useState(0);
   const [gameStarted, setGameStarted] = useState(false);
   const [timeLeft, setTimeLeft] = useState(10);
-  const [gameOver, setGameOver] = useState(false);
 
-  useEffect(() => {
-    if (!gameStarted) return;
+  const grapesCaughtRef = useRef(0);
+  const gameEndedRef = useRef(false);
 
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          finishGame(grapesCaught)
-          return 0;
-        }
+  const finishGame = (score) => {
+    if (gameEndedRef.current) return;
 
-        return prev - 1;
-      });
-    }, 1000);
+    gameEndedRef.current = true;
+    setGameStarted(false);
 
-    return () => clearInterval(timer);
-  }, [gameStarted, grapesCaught]);
+    navigate("/result", {
+      state: { grapesCaught: score },
+    });
+  };
 
   const handleCatch = () => {
+    if (gameEndedRef.current) return;
+
     setGrapesCaught((prev) => {
       const updated = Math.min(prev + 1, 12);
+
+      grapesCaughtRef.current = updated;
 
       if (updated === 12) {
         finishGame(updated);
@@ -40,28 +40,41 @@ const GamePage = () => {
     });
   };
 
+  useEffect(() => {
+    if (!gameStarted) return;
+
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          finishGame(grapesCaughtRef.current);
+          return 0;
+        }
+
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [gameStarted]);
+
   const startGame = () => {
+    grapesCaughtRef.current = 0;
+    gameEndedRef.current = false;
+
     setGrapesCaught(0);
     setTimeLeft(10);
-    setGameOver(false);
     setGameStarted(true);
   };
 
   const resetGame = () => {
+    gameEndedRef.current = true;
+    grapesCaughtRef.current = 0;
+
     setGrapesCaught(0);
     setTimeLeft(10);
     setGameStarted(false);
-    setGameOver(false);
   };
-
-  const finishGame = (score) => {
-    setGameStarted(false)
-    setGameOver(true)
-
-    navigate("/result", {
-      state: {grapesCaught: score}
-    })
-  }
 
   return (
     <main className="min-h-screen bg-[#edf1e5] px-6 py-12 text-[#354b32]">
@@ -73,7 +86,7 @@ const GamePage = () => {
 
           <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
             the twelve grapes challenge
-            <span className="text-[#91a078">.</span>
+            <span className="text-[#91a078]">.</span>
           </h1>
 
           <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-[#727f68]">
@@ -121,19 +134,11 @@ const GamePage = () => {
 
               <div className="text-center">
                 <h2 className="text-xl font-semibold">
-                  {gameOver
-                    ? grapesCaught === 12
-                      ? "twelve wishes, twelve grapes!"
-                      : "the clock ran out!"
-                    : "ready for the challenge?"}
+                  ready for the challenge?
                 </h2>
 
                 <p className="mt-2 text-sm text-[#7a886d]">
-                  {gameOver
-                    ? grapesCaught === 12
-                      ? "you caught every grape! may all twelve wishes come true."
-                      : `you caught ${grapesCaught} out of 12 grapes. better luck next time!`
-                    : "move your basket, catch the grapes and make your wishes."}
+                  move your basket, catch the grapes and make your wishes.
                 </p>
               </div>
 
@@ -141,7 +146,7 @@ const GamePage = () => {
                 onClick={startGame}
                 className="mt-2 rounded-full bg-[#526b45] px-8 py-3 text-sm font-semibold text-[#fffdf5] transition hover:bg-[#354b32]"
               >
-                {gameOver ? "play again" : "start challenge"}
+                start challenge
               </button>
             </div>
           ) : (

@@ -23,7 +23,6 @@ const GameArea = ({ isPlaying, onCatch, caughtCount = 0 }) => {
     onCatchRef.current = onCatch;
   }, [onCatch]);
 
-  // position basket in the centre initially
   useEffect(() => {
     const updatePosition = () => {
       if (areaRef.current) {
@@ -32,13 +31,11 @@ const GameArea = ({ isPlaying, onCatch, caughtCount = 0 }) => {
     };
 
     updatePosition();
-
     window.addEventListener("resize", updatePosition);
 
     return () => window.removeEventListener("resize", updatePosition);
   }, []);
 
-  // move basket with mouse or touch
   const moveBasket = (event) => {
     if (!isPlaying || !areaRef.current) return;
 
@@ -51,7 +48,6 @@ const GameArea = ({ isPlaying, onCatch, caughtCount = 0 }) => {
     );
   };
 
-  // spawn exactly 12 grapes
   useEffect(() => {
     if (!isPlaying) {
       spawnCountRef.current = 0;
@@ -67,7 +63,6 @@ const GameArea = ({ isPlaying, onCatch, caughtCount = 0 }) => {
       }
 
       const id = crypto.randomUUID();
-
       spawnCountRef.current += 1;
 
       setGrapes((previous) => [
@@ -86,7 +81,6 @@ const GameArea = ({ isPlaying, onCatch, caughtCount = 0 }) => {
     return () => clearInterval(interval);
   }, [isPlaying]);
 
-  // animate grapes and detect basket collisions
   useEffect(() => {
     if (!isPlaying) return;
 
@@ -124,7 +118,6 @@ const GameArea = ({ isPlaying, onCatch, caughtCount = 0 }) => {
 
           if (horizontalCollision && verticalCollision) {
             caughtIds.current.add(grape.id);
-
             gsap.killTweensOf(element);
 
             onCatchRef.current?.();
@@ -144,7 +137,6 @@ const GameArea = ({ isPlaying, onCatch, caughtCount = 0 }) => {
     });
   }, [grapes, isPlaying]);
 
-  // clean up animations when game stops
   useEffect(() => {
     if (!isPlaying) {
       Object.values(grapeRefs.current).forEach((element) => {
@@ -162,11 +154,10 @@ const GameArea = ({ isPlaying, onCatch, caughtCount = 0 }) => {
     <div
       ref={areaRef}
       onPointerMove={moveBasket}
-      className="relative mx-auto max-w-4xl touch-none overflow-hidden rounded-[2rem] border border-[#d5dfcc] bg-[#dce5d2] shadow-[0_15px_50px_rgba(53,75,50,0.08)]"
+      className="relative mx-auto w-full max-w-4xl touch-none overflow-hidden rounded-2xl border border-[#d5dfcc] bg-[#dce5d2] shadow-[0_15px_50px_rgba(53,75,50,0.08)] sm:rounded-[2rem]"
     >
       <CameraFeed />
 
-      {/* falling grapes */}
       {isPlaying &&
         grapes.map((grape) => (
           <div
@@ -184,16 +175,17 @@ const GameArea = ({ isPlaying, onCatch, caughtCount = 0 }) => {
           </div>
         ))}
 
-      {/* movable basket */}
       <div
         ref={basketRef}
-        className="pointer-events-none absolute bottom-4 z-20"
+        className="pointer-events-none absolute bottom-3 z-20 sm:bottom-4"
         style={{
           left: `${basketPosition}px`,
           transform: "translateX(-50%)",
         }}
       >
-        <Basket />
+        <div className="scale-[0.8] sm:scale-100">
+          <Basket />
+        </div>
       </div>
 
       {!isPlaying && (
